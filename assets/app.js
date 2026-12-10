@@ -34,6 +34,30 @@ function setCompletedState(val){
     }
 }
 
+function onRemove(ele){
+  let REMOVE_ID = ele.closest('li').id;
+  Swal.fire({
+  title: `Do you want remove the todo with id ${REMOVE_ID}?`,
+  showDenyButton: true,
+  showCancelButton: true,
+  confirmButtonText: "Confirm",
+  denyButtonText: `Don't Remove`
+}).then((result) => {
+  
+  if (result.isConfirmed){
+    let removeIndex=todosArr1.findIndex(t=>t.todoId==REMOVE_ID)
+    todosArr1.splice(removeIndex,1);
+    localStorage.setItem('todosArr1',JSON.stringify(todosArr1));
+    ele.closest('li').remove()
+    Swal.fire({
+    title: `The blog with id ${REMOVE_ID} is removed successfully!!!.`,
+    icon: 'success',
+    timer:3000
+})
+  }
+});
+
+}
 
 //2//
 function createList(arr){
