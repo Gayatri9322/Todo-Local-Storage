@@ -3,7 +3,10 @@ const cl=console.log;
 const todoForm=document.getElementById('todoForm');
 const todoItemControl=document.getElementById('todoItemControl');
 const todosContainer=document.getElementById('todosContainer');
-const isCompletedControl=document.getElementById('isCompletedControl')
+const isCompletedControl=document.getElementById('isCompletedControl');
+const addTodoBtn=document.getElementById('addTodoBtn');
+const updateTodoBtn=document.getElementById('updateTodoBtn');
+const addTaskTitle=document.getElementById('addTaskTitle');
 
   
 //1//   
@@ -33,7 +36,7 @@ function setCompletedState(val){
         return 'badge-danger'
     }
 }
-
+//4//
 function onRemove(ele){
   let REMOVE_ID = ele.closest('li').id;
   Swal.fire({
@@ -47,7 +50,7 @@ function onRemove(ele){
   if (result.isConfirmed){
     let removeIndex=todosArr1.findIndex(t=>t.todoId==REMOVE_ID)
     todosArr1.splice(removeIndex,1);
-    localStorage.setItem('todosArr1',JSON.stringify(todosArr1));
+    localStorage.setItem('todoSkills',JSON.stringify(todosArr1));
     ele.closest('li').remove()
     Swal.fire({
     title: `The blog with id ${REMOVE_ID} is removed successfully!!!.`,
@@ -58,6 +61,48 @@ function onRemove(ele){
 });
 
 }
+//5//
+function onEdit(ele){
+    EDIT_ID=ele.closest('li').id;
+    let EDIT_Obj=todosArr1.find(t=>{
+        return t.todoId===EDIT_ID
+    })
+    todoItemControl.value=EDIT_Obj.todoItem;
+    isCompletedControl.value=EDIT_Obj.isCompleted?'yes':'no';
+    addTodoBtn.classList.add('d-none');
+    updateTodoBtn.classList.remove('d-none');
+    addTaskTitle.innerText='Update a Task'
+    localStorage.setItem("EDIT_Id",EDIT_ID)
+}
+ 
+
+function onUpdatetodo(){
+    let Update_Id=localStorage.getItem('Edit_Id');
+    let Updated_Obj={
+        todoItem:todoItemControl.value,
+        isCompleted:isCompletedControl.value=='yes'?true:false,
+        todoId:Update_Id
+    }
+    let getIndex=todosArr1.findIndex(t=>{
+        return t.todoId===Update_Id
+    })
+    todosArr1[getIndex]=Updated_Obj;
+    localStorage.setItem("todoSkills",JSON.stringify(todosArr1))
+    todoForm.reset();
+    updateTodoBtn.classList.add('d-none');
+    addTodoBtn.classList.remove('d-none');
+    addTaskTitle.innerText='Add a Task';
+
+    let li=document.getElementById(Update_Id)
+    li.className=`list-group-item d-flex justify-content-between`
+    li.firstElementChild.innerHTML=`
+                ${ele.todoItem} 
+                <small class="badge ${setCompletedState(ele.isCompleted)}">
+                ${ele.isCompleted==true? 'Completed':'Not-Completed'}
+                </small>`
+}
+
+
 
 //2//
 function createList(arr){
@@ -72,8 +117,8 @@ function createList(arr){
                 </small>
             </strong>
                 <div>
-                    <button data-id="${ele.todoId}"class="btn btn-sm btn-outline-info" onClick="onEdit(this)">Edit</button>
-                    <button data-id="${ele.todoId}"class="btn btn-sm btn-outline-danger" onClick="onRemove(this)">Remove</button>
+                    <button class="btn btn-sm btn-outline-info" onClick="onEdit(this)">Edit</button>
+                    <button class="btn btn-sm btn-outline-danger" onClick="onRemove(this)">Remove</button>
                 </div>
             </li>`;
 });
@@ -120,6 +165,7 @@ swal.fire({
 
 //3//
 todoForm.addEventListener('submit',onTodoAdd)
+updateTodoBtn.addEventListener('click',onUpdatetodo)
 
 
 
