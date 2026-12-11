@@ -61,48 +61,6 @@ function onRemove(ele){
 });
 
 }
-//5//
-function onEdit(ele){
-    EDIT_ID=ele.closest('li').id;
-    let EDIT_Obj=todosArr1.find(t=>{
-        return t.todoId===EDIT_ID
-    })
-    todoItemControl.value=EDIT_Obj.todoItem;
-    isCompletedControl.value=EDIT_Obj.isCompleted?'yes':'no';
-    addTodoBtn.classList.add('d-none');
-    updateTodoBtn.classList.remove('d-none');
-    addTaskTitle.innerText='Update a Task'
-    localStorage.setItem("EDIT_Id",EDIT_ID)
-}
- 
-
-function onUpdatetodo(){
-    let Update_Id=localStorage.getItem('Edit_Id');
-    let Updated_Obj={
-        todoItem:todoItemControl.value,
-        isCompleted:isCompletedControl.value=='yes'?true:false,
-        todoId:Update_Id
-    }
-    let getIndex=todosArr1.findIndex(t=>{
-        return t.todoId===Update_Id
-    })
-    todosArr1[getIndex]=Updated_Obj;
-    localStorage.setItem("todoSkills",JSON.stringify(todosArr1))
-    todoForm.reset();
-    updateTodoBtn.classList.add('d-none');
-    addTodoBtn.classList.remove('d-none');
-    addTaskTitle.innerText='Add a Task';
-
-    let li=document.getElementById(Update_Id)
-    li.className=`list-group-item d-flex justify-content-between`
-    li.firstElementChild.innerHTML=`
-                ${ele.todoItem} 
-                <small class="badge ${setCompletedState(ele.isCompleted)}">
-                ${ele.isCompleted==true? 'Completed':'Not-Completed'}
-                </small>`
-}
-
-
 
 //2//
 function createList(arr){
