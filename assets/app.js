@@ -3,7 +3,10 @@ const cl=console.log;
 const todoForm=document.getElementById('todoForm');
 const todoItemControl=document.getElementById('todoItemControl');
 const todosContainer=document.getElementById('todosContainer');
-const isCompletedControl=document.getElementById('isCompletedControl')
+const isCompletedControl=document.getElementById('isCompletedControl');
+const addTodoBtn=document.getElementById('addTodoBtn');
+const updateTodoBtn=document.getElementById('updateTodoBtn');
+const addTaskTitle=document.getElementById('addTaskTitle');
 
   
 //1//   
@@ -58,6 +61,53 @@ function onRemove(ele){
 });
 
 }
+
+function onEdit(ele){
+    EDIT_ID=ele.closest('li').id;
+    let EDIT_Obj=todosArr1.find(t=>{
+        return t.todoId===EDIT_ID
+    })
+    todoItemControl.value=EDIT_Obj.todoItem;
+    isCompletedControl.value=EDIT_Obj.isCompleted?'yes':'no';
+    addTodoBtn.classList.add('d-none');
+    updateTodoBtn.classList.remove('d-none');
+    addTaskTitle.innerText='Update a Task'
+    localStorage.setItem("EDIT_Id",EDIT_ID)
+}
+ 
+
+function onUpdatetodo(){
+    let Update_Id=localStorage.getItem('EDIT_Id');
+    let Updated_Obj={
+        todoItem:todoItemControl.value,
+        isCompleted:isCompletedControl.value=='yes'?true:false,
+        todoId:Update_Id
+    }
+    let getIndex=todosArr1.findIndex(t=>{
+        return t.todoId===Update_Id
+    })
+    todosArr1[getIndex]=Updated_Obj;
+    localStorage.setItem("todoSkills",JSON.stringify(todosArr1))
+    todoForm.reset();
+    updateTodoBtn.classList.add('d-none');
+    addTodoBtn.classList.remove('d-none');
+    addTaskTitle.innerText='Add a Task';
+
+    let li=document.getElementById(Update_Id)
+    li.className=`list-group-item d-flex justify-content-between`
+    li.firstElementChild.innerHTML=`
+                ${Updated_Obj.todoItem} 
+                <small class="badge ${setCompletedState(Updated_Obj.isCompleted)}">
+                ${Updated_Obj.isCompleted==true? 'Completed':'Not-Completed'}
+                </small>`
+    swal.fire({
+    title:`New Todo Item Updated Successfully!!!`,
+    timer : 3000 ,
+    icon: "success"
+})
+}
+
+
 
 //2//
 function createList(arr){
@@ -120,6 +170,7 @@ swal.fire({
 
 //3//
 todoForm.addEventListener('submit',onTodoAdd)
+updateTodoBtn.addEventListener('click',onUpdatetodo)
 
 
 
